@@ -18,25 +18,28 @@ Generate production-ready PBR maps from Albedo textures — right inside Blender
 
 - 🎨 **7 PBR maps** from a single Albedo texture:
   Height, Normal, AO, Roughness, Metallic, Edge, ORM
-- ✨ **AI color correction** — Autolevels or LUTwithBGrid
+- ✨ **AI color correction** — Autolevels or LUTwithBGrid; the corrected Albedo is saved and wired into Base Color
 - 🧮 **Math fallback** — CLAHE + soft-clip (no AI required)
 - 🎯 **50 material presets** — metal, rust, wood, brick, concrete, fabric, fauna, and more
 - 🤖 **Auto-detect preset from filename** — `brick_wall.png` → preset `brick`
 - 🔲 **Seamless generation** — GIMP tile-seamless algorithm with optional hi-pass
-- 🔗 **Auto-wired nodes** — maps connect to Principled BSDF automatically
+- 🔗 **Smart PBR wiring** — AO multiply, ORM channel fallback, Height → Bump fallback, Non-Color data maps
+- ♻️ **Safe regeneration** — add-on nodes are reused instead of piling up duplicates
 - 🗂 **Batch mode** — generate for all selected objects at once
 - 🎮 **Engine packing** — Unity HDRP, Unity URP, Unreal, Godot
-- 💾 **Per-map bit depth** — 8-bit or 16-bit per map
+- 🛠 **Advanced controls** — override preset tuning, custom Metallic/Roughness maps
+- 💾 **Per-map bit depth** — 8-bit or 16-bit for each map
+- 🛑 **Cancellable generation** — Cancel button or `Esc` stops the CLI process tree and resets progress
 - 🌐 **RU / EN interface**
 - ⚡ **Works offline** — CLI is bundled inside the add-on
 
 ### Installation
 
-1. Blender **4.2 LTS** or newer (tested on 5.2 LTS)
-2. `Edit → Preferences → Add-ons → Install from Disk`
-3. Pick `Albedolizer-Blender_v1.0.0_full.zip`
+1. Blender **4.2 LTS** or newer (verified on 4.2.9 LTS)
+2. Download the full ZIP from [Releases](https://github.com/invisiblelevel/Albedolizer-Blender/releases)
+3. Use `Edit → Preferences → Add-ons → Install from Disk` (or `Get Extensions → Install from Disk`)
 4. Enable **Albedolizer-Blender**
-5. Done — the CLI is bundled and the path is set automatically.
+5. Done — the full ZIP contains `cli/` and the path is set automatically.
 
 ### Usage
 
@@ -50,9 +53,20 @@ Generate production-ready PBR maps from Albedo textures — right inside Blender
    - **Seamless** — optional, for tiling textures
    - **Maps** — tick what you need
    - **Engine packing** — if you're exporting to a game engine
+   - **Save corrected Albedo** — on by default for AI/Math, so the correction is visible in Blender
+   - **PBR Settings** — AO toggle, custom Roughness map, advanced overrides and bit depth per map
 5. Hit **🎨 Generate PBR**
 
 The maps are saved to a `_pbr` subfolder next to your texture, and wired into the active material.
+
+**How the material is wired**
+
+- Base Color uses the corrected Albedo when it was saved, otherwise the source image. AO is multiplied into Base Color by default.
+- Roughness and Metallic use their own maps when present. If either is missing, the matching channel of ORM is used (`R=AO`, `G=Roughness`, `B=Metallic`).
+- Normal drives a Normal Map node. If Normal was not generated, Height drives a Bump node instead. Edge, ORM and Height stay available as image nodes for your own setup.
+- Albedo is loaded as `sRGB`; all PBR data maps are loaded as `Non-Color`.
+- Re-running generation reuses nodes created by the add-on. Engine-packed files are for export and do not replace the individual maps used inside Blender.
+- Cancel with the panel button or `Esc`. The CLI process tree is stopped, progress is cleared, and a material is not created on a failed/cancelled first run.
 
 ### Batch mode
 
@@ -108,25 +122,28 @@ See [`LICENSE`](LICENSE) for details.
 
 - 🎨 **7 PBR-карт** из одной Albedo-текстуры:
   Height, Normal, AO, Roughness, Metallic, Edge, ORM
-- ✨ **AI-коррекция цвета** — Autolevels или LUTwithBGrid
+- ✨ **AI-коррекция цвета** — Autolevels или LUTwithBGrid; исправленный Albedo сохраняется и подключается к Base Color
 - 🧮 **Математический fallback** — CLAHE + soft-clip (без AI)
 - 🎯 **50 пресетов материалов** — металл, ржавчина, дерево, кирпич, бетон, ткань, фауна и т.д.
 - 🤖 **Автоопределение пресета из имени файла** — `brick_wall.png` → пресет `brick`
 - 🔲 **Бесшовность** — алгоритм GIMP tile-seamless с опциональным hi-pass
-- 🔗 **Автосборка нод** — карты подключаются к Principled BSDF автоматически
+- 🔗 **Умная сборка PBR** — умножение AO, fallback на каналы ORM, Height → Bump, корректный Non-Color для карт данных
+- ♻️ **Безопасная регенерация** — ноды аддона переиспользуются и не плодят дубли
 - 🗂 **Batch-режим** — генерация для всех выделенных объектов сразу
 - 🎮 **Упаковка под движки** — Unity HDRP, Unity URP, Unreal, Godot
-- 💾 **Битность на карту** — 8-бит или 16-бит для каждой отдельно
+- 🛠 **Расширенные настройки** — переопределение параметров пресета, свои Metallic/Roughness карты
+- 💾 **Битность на карту** — 8 или 16 бит для каждой отдельно
+- 🛑 **Отменяемая генерация** — кнопка «Отменить» или `Esc` останавливает дерево процессов CLI и сбрасывает прогресс
 - 🌐 **Русский / English интерфейс**
 - ⚡ **Работает офлайн** — CLI встроен в аддон
 
 ### Установка
 
-1. Blender **4.2 LTS** или новее (тестировано на 5.2 LTS)
-2. `Edit → Preferences → Add-ons → Install from Disk`
-3. Выбери `Albedolizer-Blender_v1.0.0_full.zip`
+1. Blender **4.2 LTS** или новее (проверено на 4.2.9 LTS)
+2. Скачай полный ZIP со страницы [Releases](https://github.com/invisiblelevel/Albedolizer-Blender/releases)
+3. Используй `Edit → Preferences → Add-ons → Install from Disk` (или `Get Extensions → Install from Disk`)
 4. Включи **Albedolizer-Blender**
-5. Готово — CLI уже внутри, путь прописан автоматически.
+5. Готово — в полном ZIP уже есть `cli/`, путь прописывается автоматически.
 
 ### Как пользоваться
 
@@ -140,9 +157,20 @@ See [`LICENSE`](LICENSE) for details.
    - **Бесшовность** — опционально, для тайлящихся текстур
    - **Карты** — отметь нужные
    - **Упаковка под движок** — если экспортируешь в игровой движок
+   - **Сохранить исправленный Albedo** — включено для AI/Math, чтобы коррекция была видна в Blender
+   - **PBR Settings** — переключатель AO, своя Roughness-карта, параметры генерации и битность каждой карты
 5. Жми **🎨 Сгенерировать PBR**
 
 Карты сохраняются в подпапку `_pbr` рядом с текстурой и подключаются к активному материалу.
+
+**Как собирается материал**
+
+- Base Color берёт исправленный Albedo, если он сохранён, иначе исходное изображение. AO по умолчанию умножается на Base Color.
+- Roughness и Metallic берут собственные карты. Если какой-то карты нет, используется нужный канал ORM (`R=AO`, `G=Roughness`, `B=Metallic`).
+- Normal подключается через Normal Map. Если Normal не генерировался, Height подключается через Bump. Edge, ORM и Height остаются нодами-картинками для ручной настройки.
+- Albedo загружается как `sRGB`, все PBR-карты данных — как `Non-Color`.
+- Повторная генерация переиспользует созданные аддоном ноды. Упакованные под движок файлы предназначены для экспорта и не заменяют отдельные карты внутри Blender.
+- Отмена — кнопкой в панели или `Esc`: дерево процессов CLI останавливается, прогресс очищается, а материал не создаётся, если первый запуск не удался или был отменён.
 
 ### Batch-режим
 
@@ -201,3 +229,21 @@ See [`LICENSE`](LICENSE) for details.
 - Встроенные CLI-бинарники (`cli/`): проприетарные, часть продукта.
 
 See [`LICENSE`](LICENSE) for details. / Подробности в [`LICENSE`](LICENSE).
+
+### Development & tests / Разработка и тесты
+
+Run the standard-library test suite (CLI integration tests are skipped automatically when `cli/` is absent):
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+After installing the add-on in Blender, the node/material integration test can be run with:
+
+```powershell
+blender --background --python tests/blender_smoke_test.py -- `
+  --module albedolizer_blender --cli path/to/albedolizer_cli.exe `
+  --asset path/to/albedo.png --workdir path/to/temp-output
+```
+
+`cli/` is intentionally ignored by git because of its size; a full release ZIP combines it with the add-on sources.

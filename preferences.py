@@ -2,6 +2,8 @@ import bpy
 from bpy.types import AddonPreferences
 from bpy.props import StringProperty, EnumProperty, BoolProperty
 
+from .translations import tr
+
 
 class AlbedolizerPreferences(AddonPreferences):
     bl_idname = __package__
@@ -38,7 +40,10 @@ class AlbedolizerPreferences(AddonPreferences):
         layout = self.layout
         layout.prop(self, "language")
         layout.separator()
-        layout.prop(self, "cli_path")
-        row = layout.row(align=True)
-        row.prop(self, "output_subfolder", text="Output subfolder")
-        layout.prop(self, "auto_detect_preset")
+        layout.prop(self, "cli_path", text=tr(self, "prefs_cli_path"))
+        layout.prop(self, "output_subfolder", text=tr(self, "prefs_output_subfolder"))
+        layout.label(text=tr(self, "prefs_output_hint"), icon="INFO")
+        layout.prop(
+            self, "auto_detect_preset",
+            text=tr(self, "autodetect_preset"),
+        )
